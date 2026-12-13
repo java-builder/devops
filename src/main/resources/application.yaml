@@ -1,0 +1,11 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  threads:
+    virtual:
+      enabled: true
+
+  application:
+    name: javabuilder-devops
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}

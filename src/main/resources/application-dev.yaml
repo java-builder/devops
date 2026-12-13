@@ -1,0 +1,60 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:javabuilder-devops}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+jwt:
+  secret-key: ${JWT_SECRET_KEY}
+  issuer: ${JWT_ISSUER:javabuilder-devops-dev}
+  audience: ${JWT_AUDIENCE:http://localhost:8080}
+
+cors:
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:4200
+    - http://localhost:5173
+
+app:
+  admin:
+    email: ${ADMIN_EMAIL:admin@lazamart.com}
+    password: ${ADMIN_PASSWORD:123456}
+    display-name: ${ADMIN_DISPLAY_NAME:System Admin}
+
+stripe:
+  api-key: ${STRIPE_API_KEY}
+  return-url: ${STRIPE_RETURN_URL:http://localhost:4200/payment/result?gateway=STRIPE}
+  cancel-url: ${STRIPE_CANCEL_URL:http://localhost:4200/payment/result?gateway=STRIPE&status=cancel}
+
+vnpay:
+  tmn-code: ${VNPAY_TMN_CODE}
+  secret-key: ${VNPAY_SECRET_KEY}
+  vnp-url: ${VNPAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  return-url: ${VNPAY_RETURN_URL:http://localhost:4200/payment/result?gateway=VNPAY}

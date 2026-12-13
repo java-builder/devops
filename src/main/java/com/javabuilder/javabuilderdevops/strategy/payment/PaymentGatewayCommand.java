@@ -1,0 +1,25 @@
+package com.javabuilder.javabuilderdevops.strategy.payment;
+
+import com.javabuilder.javabuilderdevops.common.Currency;
+import lombok.Builder;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Builder
+public record PaymentGatewayCommand(
+        String orderCode,
+        BigDecimal totalPrice,
+        Currency currency,
+        String clientIp,
+        List<LineItem> lineItems
+) {
+
+    @Builder
+    public record LineItem(
+            String name,
+            Integer quantity,
+            BigDecimal unitPrice
+    ) {
+    }
+}

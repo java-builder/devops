@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chào mừng đến với LazaMart</title>
+</head>
+<body style="margin:0;padding:32px 16px;background-color:#eff0f5;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
+  <div style="max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(15,20,109,0.08);">
+    <!-- Header Banner -->
+    <header style="background-color:#0f146d;background-image:linear-gradient(135deg,#0f146d 0%,#2b1068 60%,#be123c 100%);padding:32px 36px;">
+      <span style="display:inline-block;background-color:#c2410c;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.08em;padding:4px 10px;border-radius:999px;text-transform:uppercase;">
+        LAZAMART MALL
+      </span>
+      <h1 style="margin:16px 0 0;font-size:26px;line-height:1.3;font-weight:800;color:#ffffff;">
+        Chào mừng <span th:text="${displayName}" style="color:#fde68a;">Bạn</span> đến với LazaMart!
+      </h1>
+      <p style="margin:10px 0 0;font-size:14px;line-height:1.6;color:#e2e8f0;">
+        Tài khoản của bạn đã sẵn sàng. Hàng nghìn sản phẩm chính hãng đang chờ bạn khám phá.
+      </p>
+    </header>
+
+    <!-- Main Body -->
+    <main style="padding:32px 36px;">
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#1e293b;">
+        Xin chào <strong th:text="${displayName}" style="color:#0f146d;">Bạn</strong>,
+      </p>
+      <p style="margin:0 0 24px;font-size:14px;line-height:1.65;color:#334155;">
+        Cảm ơn bạn đã đăng ký trở thành thành viên của <strong>LazaMart</strong>. Từ hôm nay, bạn có thể đặt hàng nhanh chóng, theo dõi trạng thái đơn hàng theo thời gian thực và tận hưởng trải nghiệm mua sắm an toàn:
+      </p>
+
+      <!-- 3 Trust Pillars -->
+      <div style="display:flex;gap:10px;margin-bottom:28px;">
+        <div style="flex:1;padding:14px 12px;background-color:#f8fafc;border-radius:10px;text-align:center;">
+          <p style="margin:0;font-size:13px;font-weight:700;color:#0f146d;">100% Chính hãng</p>
+          <p style="margin:4px 0 0;font-size:12px;color:#475569;">Cam kết chất lượng</p>
+        </div>
+        <div style="flex:1;padding:14px 12px;background-color:#f8fafc;border-radius:10px;text-align:center;">
+          <p style="margin:0;font-size:13px;font-weight:700;color:#0f146d;">Giao nhanh 2H</p>
+          <p style="margin:4px 0 0;font-size:12px;color:#475569;">Siêu tốc nội thành</p>
+        </div>
+        <div style="flex:1;padding:14px 12px;background-color:#f8fafc;border-radius:10px;text-align:center;">
+          <p style="margin:0;font-size:13px;font-weight:700;color:#0f146d;">Đổi trả 15 ngày</p>
+          <p style="margin:4px 0 0;font-size:12px;color:#475569;">Hoàn tiền dễ dàng</p>
+        </div>
+      </div>
+
+      <!-- CTA Button -->
+      <div style="text-align:center;">
+        <a
+          href="http://localhost:4200/products"
+          style="display:inline-block;background-color:#c2410c;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:14px 32px;border-radius:10px;letter-spacing:0.03em;text-transform:uppercase;"
+        >
+          Khám phá sản phẩm ngay
+        </a>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:20px 36px;text-align:center;">
+      <p style="margin:0;font-size:12px;color:#475569;">
+        Email này được gửi tự động từ hệ thống <strong style="color:#0f146d;">LazaMart</strong>. Vui lòng không trả lời trực tiếp email này.
+      </p>
+      <p style="margin:6px 0 0;font-size:11px;color:#475569;">
+        © 2026 LazaMart Commerce. All rights reserved.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
