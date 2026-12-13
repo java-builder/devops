@@ -50,7 +50,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ErrorResponse> handleBadCredentialsException(BadCredentialsException exception, WebRequest request) {
+    public ResponseEntity<ErrorResponse> handleBadCredentialsException(WebRequest request) {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .code(HttpStatus.UNAUTHORIZED.value())
                 .message("Email hoặc mật khẩu không chính xác")
