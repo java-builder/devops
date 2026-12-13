@@ -31,23 +31,6 @@ public class MailServiceImpl implements MailService {
 
     @Async
     @Override
-    public void sendEmailWelcome(String to, String displayName) {
-        SimpleMailMessage mailMessage = new SimpleMailMessage();
-        mailMessage.setSubject("Chào mừng đến với LazaMart");
-        mailMessage.setTo(to);
-        mailMessage.setText("Chào mừng " + displayName + " đến với LazaMart!");
-        mailMessage.setSentDate(new Date());
-
-        try {
-            mailSender.send(mailMessage);
-            log.info("Email sent successfully");
-        } catch (MailException exception) {
-            log.error("Error sending email", exception);
-        }
-    }
-
-    @Async
-    @Override
     public void sendEmailTemplate(String to, String subject, String displayName, String templateName) {
         MimeMessage mimeMessage = mailSender.createMimeMessage();
         try {
