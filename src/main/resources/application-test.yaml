@@ -24,10 +24,7 @@ jwt:
   audience: http://localhost:8080
 
 cors:
-  allowed-origins:
-    - http://localhost:3000
-    - http://localhost:4200
-    - http://localhost:5173
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:4200,http://localhost:5173}
 
 app:
   admin:
