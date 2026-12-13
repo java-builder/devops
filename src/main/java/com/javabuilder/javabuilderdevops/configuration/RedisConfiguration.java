@@ -6,9 +6,11 @@ import org.springframework.cache.interceptor.CacheErrorHandler;
 import org.springframework.cache.interceptor.LoggingCacheErrorHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.connection.RedisPassword;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
@@ -18,6 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Configuration
+@Profile("!test")
 public class RedisConfiguration implements CachingConfigurer {
 
     @Value("${spring.data.redis.host:localhost}")
@@ -25,6 +28,9 @@ public class RedisConfiguration implements CachingConfigurer {
 
     @Value("${spring.data.redis.port:6379}")
     private int port;
+
+    @Value("${spring.data.redis.password:}")
+    private String password;
 
     public static final String ROLE_PERMISSIONS_CACHE = "role_permissions";
     public static final String GET_USERS_CACHE = "users";
@@ -34,6 +40,9 @@ public class RedisConfiguration implements CachingConfigurer {
     @Bean
     public LettuceConnectionFactory redisConnectionFactory() {
         RedisStandaloneConfiguration standaloneConfiguration = new RedisStandaloneConfiguration(host, port);
+        if (password != null && !password.isBlank()) {
+            standaloneConfiguration.setPassword(RedisPassword.of(password));
+        }
         return new LettuceConnectionFactory(standaloneConfiguration);
     }
 
