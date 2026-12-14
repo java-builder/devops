@@ -1,4 +1,5 @@
-name: CI - Build & Push Docker Image
+name: Continuous Integration
+run-name: ${{ github.actor }} is running CI
 on:
   push:
     branches:
