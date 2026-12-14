@@ -26,5 +26,3 @@ jobs:
             sudo docker compose pull backend-service
             sudo docker compose up -d
             sudo docker image prune -f
-
-
