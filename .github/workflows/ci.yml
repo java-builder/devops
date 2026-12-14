@@ -1,0 +1,10 @@
+name: Hello Github Actions
+on: [push]
+
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "Hello, world!"
+
