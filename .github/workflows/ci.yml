@@ -29,8 +29,8 @@ jobs:
       - name: Log in to Docker Hub
         uses: docker/login-action@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
@@ -38,9 +38,7 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/javabuilder-devops:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/javabuilder-devops:${{ github.sha }}
+            ${{ secrets.DOCKER_USERNAME }}/javabuilder-devops:latest
+            ${{ secrets.DOCKER_TOKEN }}/javabuilder-devops:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-
