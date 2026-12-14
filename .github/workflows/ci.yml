@@ -2,7 +2,7 @@ name: CI - Build & Push Docker Image
 on:
   push:
     branches:
-      - master
+      - ci-pipeline
 
 jobs:
   ci-pipeline:
