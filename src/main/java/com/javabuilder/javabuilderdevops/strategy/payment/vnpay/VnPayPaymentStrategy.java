@@ -12,7 +12,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Component
@@ -50,13 +52,12 @@ public class VnPayPaymentStrategy implements PaymentStrategy {
         vnpParams.put("vnp_TxnRef", vnpTxnRef);
         vnpParams.put("vnp_OrderInfo", "Payment for orderCode " + command.orderCode());
 
-        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
-        String vnpCreateDate = formatter.format(calendar.getTime());
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+        String vnpCreateDate = now.format(formatter);
+        String vnpExpireDate = now.plusMinutes(15).format(formatter);
 
         vnpParams.put("vnp_CreateDate", vnpCreateDate);
-        calendar.add(Calendar.MINUTE, 15);
-        String vnpExpireDate = formatter.format(calendar.getTime());
         vnpParams.put("vnp_ExpireDate", vnpExpireDate);
 
         List<String> fieldNames = new ArrayList<>(vnpParams.keySet());
