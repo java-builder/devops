@@ -3,11 +3,56 @@ run-name: ${{ github.actor }} is running CI
 on:
   push:
     branches:
-      - ci-pipeline
+      - ci-unit-integration-test
 
 jobs:
-  ci-pipeline:
-    name: CI Pipeline
+  run-test:
+    name: Run Unit & Integration Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18.4
+        env:
+          POSTGRES_DB: javabuilder-devops-test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:8.6.2
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 25 & Maven Cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: maven
+
+      - name: Run tests with profile test
+        run: mvn test -Dspring.profiles.active=test
+
+  build-and-push:
+    name: Build and Push Docker Image
+    needs: run-test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
