@@ -40,6 +40,6 @@ jobs:
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/javabuilder-devops:latest
-            ${{ secrets.DOCKERHUB_TOKEN }}/javabuilder-devops:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/javabuilder-devops:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
