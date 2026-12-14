@@ -34,9 +34,7 @@ services:
       - app_network
 
   backend-service:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: javabuilder/javabuilder-devops:${IMAGE_TAG:-latest}
     container_name: javabuilder-devops-backend
     ports:
       - "8080:8080"

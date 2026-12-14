@@ -1,9 +1,6 @@
 name: Continuous Integration
 run-name: ${{ github.actor }} is running CI
-on:
-  push:
-    branches:
-      - ci-unit-integration-test
+on: [push]
 
 jobs:
   run-test:

@@ -1,0 +1,30 @@
+name: CD - Deploy to AWS EC2
+run-name: ${{ github.actor }} is running CD
+on:
+  workflow_run:
+    workflows:
+      - Continuous Integration
+    types:
+      - completed
+
+jobs:
+  deploy:
+    name: Deploy to AWS EC2
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: SSH to EC2 and deploy new version
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            TAG=${{ github.event.workflow_run.head_sha }}
+            sudo sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$TAG/" .env
+            sudo docker compose pull backend-service
+            sudo docker compose up -d
+            sudo docker image prune -f
+
+
