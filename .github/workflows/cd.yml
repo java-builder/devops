@@ -27,3 +27,17 @@ jobs:
             sudo docker compose pull backend-service
             sudo docker compose up -d
             sudo docker image prune -f
+
+      - name: Notify team on Slack
+        if: always()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ "${{ job.status }}" == "success" ]; then
+            STATUS_TEXT="✅ DEPLOY THÀNH CÔNG"
+          else
+            STATUS_TEXT="❌ DEPLOY THẤT BẠI"
+          fi
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"${STATUS_TEXT}\n• Dự án: ${{ github.repository }}\n• Nhánh: ${{ github.ref_name }}\n• Người thực hiện: ${{ github.actor }}\n• Chi tiết: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \
+            "$SLACK_WEBHOOK_URL"
