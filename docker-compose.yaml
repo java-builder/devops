@@ -110,11 +110,22 @@ services:
     networks:
       - app_network
 
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - app_network
+
 volumes:
   postgres_data:
   redis_data:
   elasticsearch_data:
   prometheus_data:
+  grafana_data:
 
 networks:
   app_network:
