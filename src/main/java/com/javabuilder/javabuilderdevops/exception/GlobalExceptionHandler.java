@@ -15,6 +15,19 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleException(Exception e, WebRequest webRequest) {
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .code(ErrorCode.INTERNAL_SERVER_ERROR.getCode())
+                .message(ErrorCode.INTERNAL_SERVER_ERROR.getMessage())
+                .error(ErrorCode.INTERNAL_SERVER_ERROR.getHttpStatus().getReasonPhrase())
+                .timestamp(System.currentTimeMillis())
+                .path(webRequest.getDescription(false).replace("uri=", ""))
+                .build();
+
+        return ResponseEntity.status(ErrorCode.INTERNAL_SERVER_ERROR.getHttpStatus()).body(errorResponse);
+    }
+
     @ExceptionHandler(AppException.class)
     public ResponseEntity<ErrorResponse> handleAppException(AppException appException, WebRequest request) {
         ErrorCode errorCode = appException.getErrorCode();

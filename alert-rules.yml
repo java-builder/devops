@@ -1,0 +1,32 @@
+groups:
+  - name: 'backend-service-alert-rule'
+    rules:
+      - alert: BackendServiceDown
+        expr: 'up{job="javabuilder-devops-backend"} == 0'
+        for: 5s
+        labels:
+          severity: critical
+          service: javabuilder-devops-backend
+        annotations:
+          summary: 'Backend service is down'
+          description: 'The backend service is currently unavailable.'
+
+      - alert: SlowResponseTime
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[1m])) by (le)) > 5
+        for: 5s
+        labels:
+          severity: warning
+          service: javabuilder-devops-backend
+        annotations:
+          summary: 'Slow response time detected'
+          description: 'The backend service is experiencing slow response times.'
+
+      - alert: HighServerErrorRate
+        expr: sum(rate(http_server_requests_seconds_count{status="500"}[1m])) > 0
+        for: 5s
+        labels:
+          severity: critical
+          service: javabuilder-devops-backend
+        annotations:
+          summary: 'High 500 error rate detected'
+          description: 'The backend service is returning HTTP 500 errors.'

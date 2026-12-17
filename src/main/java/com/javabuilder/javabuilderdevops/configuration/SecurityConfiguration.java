@@ -62,7 +62,8 @@ public class SecurityConfiguration {
             "/api/v1/categories",
             "/api/v1/categories/**",
             "/actuator/health",
-            "/actuator/prometheus"
+            "/actuator/prometheus",
+            "/api/v1/monitoring/**"
     };
 
     @Bean

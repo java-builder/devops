@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 @RequiredArgsConstructor
 public enum ErrorCode {
 
+    INTERNAL_SERVER_ERROR(500, "Internal server error", HttpStatus.INTERNAL_SERVER_ERROR),
     UNAUTHORIZED(401, "Token invalid", HttpStatus.UNAUTHORIZED),
     FORBIDDEN(403, "Access denied", HttpStatus.FORBIDDEN),
     TOKEN_EXPIRED(401, "Token expired", HttpStatus.UNAUTHORIZED),
