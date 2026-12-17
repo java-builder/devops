@@ -104,10 +104,12 @@ public class ProductServiceImpl implements ProductService {
         try {
             productRepository.save(product);
         } catch (DataIntegrityViolationException e) {
-            log.error("Product SKU {} already exists: {}", request.sku(), e.getMessage());
+            log.warn("Create product failed: sku={} already exists", request.sku());
             throw new AppException(ErrorCode.PRODUCT_EXISTED);
         }
 
+        log.info("Created product: id={}, sku={}, price={}, stock={}",
+                product.getId(), product.getSku(), product.getPrice(), product.getStockQuantity());
         return productMapper.toProductResponse(product);
     }
 
@@ -151,6 +153,8 @@ public class ProductServiceImpl implements ProductService {
         }
 
         productRepository.save(product);
+        log.info("Updated product: id={}, sku={}, price={}, stock={}, status={}",
+                product.getId(), product.getSku(), product.getPrice(), product.getStockQuantity(), product.getStatus());
         return productMapper.toProductResponse(product);
     }
 
@@ -159,8 +163,12 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void deleteProduct(String id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_EXISTED));
+                .orElseThrow(() -> {
+                    log.warn("Delete product failed: productId={} not found", id);
+                    return new AppException(ErrorCode.PRODUCT_NOT_EXISTED);
+                });
         product.setStatus(ProductStatus.INACTIVE);
         productRepository.save(product);
+        log.info("Soft-deleted product: id={}, sku={}", product.getId(), product.getSku());
     }
 }

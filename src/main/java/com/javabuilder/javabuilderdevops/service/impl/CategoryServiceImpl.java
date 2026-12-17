@@ -46,10 +46,11 @@ public class CategoryServiceImpl implements CategoryService {
         try {
             categoryRepository.save(category);
         } catch (DataIntegrityViolationException e) {
-            log.error("Category {} already exists: {}", request.name(), e.getMessage());
+            log.warn("Create category failed: name={} already exists", request.name());
             throw new AppException(ErrorCode.CATEGORY_EXISTED);
         }
 
+        log.info("Created category: id={}, name={}", category.getId(), category.getName());
         return categoryMapper.toCategoryResponse(category);
     }
 
@@ -58,7 +59,11 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public void deleteCategory(String id) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTED));
+                .orElseThrow(() -> {
+                    log.warn("Delete category failed: categoryId={} not found", id);
+                    return new AppException(ErrorCode.CATEGORY_NOT_EXISTED);
+                });
         categoryRepository.delete(category);
+        log.info("Deleted category: id={}, name={}", category.getId(), category.getName());
     }
 }

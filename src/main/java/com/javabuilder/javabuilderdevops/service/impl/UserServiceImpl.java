@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
+@Slf4j(topic = "USER-SERVICE")
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
@@ -49,6 +49,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public CreateUserResponse createUser(CreateUserRequest request) {
+        log.info("Creating user with email={}", request.email());
         User user = userMapper.toUser(request);
         user.setPassword(passwordEncoder.encode(request.password()));
 
@@ -58,10 +59,11 @@ public class UserServiceImpl implements UserService {
         try {
             userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
-            log.error("User with email {} already exists: {}", request.email(), e.getMessage());
+            log.warn("Create user failed: email={} already exists", request.email());
             throw new AppException(ErrorCode.USER_EXISTED);
         }
 
+        log.info("Created user successfully: userId={}, email={}", user.getId(), user.getEmail());
         mailService.sendEmailTemplate(user.getEmail(), "Chào mừng đến với LazaMart!", user.getDisplayName(), "welcome-onboard");
 
         return userMapper.toCreateUserResponse(user);
@@ -126,9 +128,13 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteUser(String id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+                .orElseThrow(() -> {
+                    log.warn("Delete user failed: userId={} not found", id);
+                    return new AppException(ErrorCode.USER_NOT_EXISTED);
+                });
         user.setStatus(UserStatus.DELETED);
         userRepository.save(user);
+        log.info("Soft-deleted user: userId={}, email={}", user.getId(), user.getEmail());
     }
 
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionCode.Constants.USER_READ_PROFILE + "')")

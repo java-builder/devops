@@ -20,7 +20,7 @@ import java.util.Date;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
+@Slf4j(topic = "MAIL-SERVICE")
 public class MailServiceImpl implements MailService {
 
     @Value("${spring.mail.username}")
@@ -32,6 +32,7 @@ public class MailServiceImpl implements MailService {
     @Async
     @Override
     public void sendEmailTemplate(String to, String subject, String displayName, String templateName) {
+        log.info("Sending email template={} to={}", templateName, to);
         MimeMessage mimeMessage = mailSender.createMimeMessage();
         try {
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
@@ -47,8 +48,9 @@ public class MailServiceImpl implements MailService {
 
             helper.setText(htmlContent, true);
             mailSender.send(mimeMessage);
-        } catch (MessagingException | UnsupportedEncodingException e) {
-            log.error("Error sending email", e);
+            log.info("Email sent successfully: template={}, to={}", templateName, to);
+        } catch (MessagingException | UnsupportedEncodingException | MailException e) {
+            log.error("Failed to send email template={} to={}: {}", templateName, to, e.getMessage());
         }
     }
 }

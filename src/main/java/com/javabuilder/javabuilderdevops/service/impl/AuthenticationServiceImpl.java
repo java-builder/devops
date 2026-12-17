@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
+@Slf4j(topic = "AUTH-SERVICE")
 public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final JwtService jwtService;
@@ -37,6 +37,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
+        log.info("Login attempt for email={}", request.email());
         UsernamePasswordAuthenticationToken authenticationToken =
                 new UsernamePasswordAuthenticationToken(request.email(), request.password());
 
@@ -50,6 +51,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         String accessToken = jwtService.generateAccessToken(user.getId(), authorities);
         String refreshToken = jwtService.generateRefreshToken(user.getId());
 
+        log.info("Login successful: userId={}, email={}, roles={}", user.getId(), user.getEmail(), authorities);
         return AuthenticationResponse.builder()
                 .userId(user.getId())
                 .accessToken(accessToken)
@@ -61,20 +63,26 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public AuthenticationResponse refreshToken(String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
+            log.warn("Refresh token rejected: token is blank");
             throw new AppException(ErrorCode.REFRESH_TOKEN_IS_BLANK);
         }
         try {
             JWTClaimsSet claimsSet = jwtService.validateToken(refreshToken, TokenType.REFRESH);
             String jti = claimsSet.getJWTID();
             if (redisTokenRepository.existsById(jti)) {
+                log.warn("Refresh token rejected: token already revoked, jti={}", jti);
                 throw new AppException(ErrorCode.UNAUTHORIZED);
             }
 
             String userId = claimsSet.getSubject();
             User user = userRepository.findByIdIncludingRoles(userId)
-                    .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+                    .orElseThrow(() -> {
+                        log.warn("Refresh token failed: user not found, userId={}", userId);
+                        return new AppException(ErrorCode.USER_NOT_EXISTED);
+                    });
 
             if (!user.isEnabled()) {
+                log.warn("Refresh token rejected: user is disabled, userId={}", userId);
                 throw new AppException(ErrorCode.UNAUTHORIZED);
             }
 
@@ -84,6 +92,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
             String accessToken = jwtService.generateAccessToken(userId, roles);
 
+            log.info("Refreshed access token for userId={}, roles={}", userId, roles);
             return AuthenticationResponse.builder()
                     .userId(userId)
                     .accessToken(accessToken)
@@ -91,7 +100,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                     .roles(roles)
                     .build();
 
-        } catch (ParseException | JOSEException _) {
+        } catch (ParseException | JOSEException e) {
+            log.warn("Refresh token validation failed: {}", e.getMessage());
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
     }

@@ -41,10 +41,12 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_EXISTED));
 
         if (!order.getUser().getId().equals(userId)) {
+            log.warn("Initiate payment denied: userId={} is not owner of orderCode={}", userId, order.getOrderCode());
             throw new AppException(ErrorCode.FORBIDDEN);
         }
 
         if (order.getStatus() != OrderStatus.PENDING) {
+            log.warn("Initiate payment rejected: orderCode={} has status={}", order.getOrderCode(), order.getStatus());
             throw new AppException(ErrorCode.PAYMENT_ALREADY_COMPLETED);
         }
 

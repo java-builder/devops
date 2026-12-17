@@ -78,12 +78,16 @@ public class OrderServiceImpl implements OrderService {
         for (OrderItemRequest itemReq : request.items()) {
             Product product = productMap.get(itemReq.productId());
             if (product == null) {
+                log.warn("Create order failed: productId={} not found", itemReq.productId());
                 throw new AppException(ErrorCode.PRODUCT_NOT_EXISTED);
             }
             if (product.getStatus() != ProductStatus.ACTIVE) {
+                log.warn("Create order failed: productId={} is unavailable, status={}", product.getId(), product.getStatus());
                 throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE);
             }
             if (product.getStockQuantity() < itemReq.quantity()) {
+                log.warn("Create order failed: insufficient stock for productId={}, requested={}, available={}",
+                        product.getId(), itemReq.quantity(), product.getStockQuantity());
                 throw new AppException(ErrorCode.INSUFFICIENT_STOCK);
             }
 

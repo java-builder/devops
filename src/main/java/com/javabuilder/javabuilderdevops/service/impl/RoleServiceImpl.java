@@ -30,7 +30,7 @@ import static com.javabuilder.javabuilderdevops.configuration.RedisConfiguration
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
+@Slf4j(topic = "ROLE-SERVICE")
 public class RoleServiceImpl implements RoleService {
 
     private final RoleRepository roleRepository;
@@ -65,10 +65,11 @@ public class RoleServiceImpl implements RoleService {
         try {
             roleRepository.save(role);
         } catch (DataIntegrityViolationException e) {
-            log.info("Role with name {} already exists: {}", request.name(), e.getMessage());
+            log.warn("Create role failed: role={} already exists", request.name());
             throw new AppException(ErrorCode.ROLE_EXISTED);
         }
 
+        log.info("Created role: id={}, name={}, permissionsCount={}", role.getId(), role.getName(), permissions.size());
         return roleMapper.toCreateRoleResponse(role, permissions);
     }
 
@@ -86,12 +87,16 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public AssignPermissionResponse assignPermission(String roleId, AssignPermissionRequest request) {
         Role role = roleRepository.findById(roleId)
-                .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_EXISTED));
+                .orElseThrow(() -> {
+                    log.warn("Assign permissions failed: roleId={} not found", roleId);
+                    return new AppException(ErrorCode.ROLE_NOT_EXISTED);
+                });
         List<Permission> permissions = permissionRepository.findAllByCodeIn(request.permissionCodes());
 
         permissions.forEach(role::addPermission);
         roleRepository.save(role);
 
+        log.info("Assigned {} permissions to role={}", permissions.size(), role.getName());
         return roleMapper.toAssignPermissionResponse(role, permissions);
     }
 

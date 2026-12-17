@@ -43,7 +43,7 @@ public class PermissionServiceImpl implements PermissionService {
         try {
             permissionRepository.saveAndFlush(permission);
         } catch (DataIntegrityViolationException e) {
-            log.error(e.getMessage());
+            log.warn("Create permission failed: code={} already exists", request.code());
             throw new AppException(ErrorCode.PERMISSION_EXISTED);
         }
 
@@ -55,6 +55,7 @@ public class PermissionServiceImpl implements PermissionService {
             assignedRoles = roles.stream().map(Role::getName).toList();
         }
 
+        log.info("Created permission: code={}, assignedRoles={}", permission.getCode(), assignedRoles);
         return permissionMapper.toCreatePermissionResponse(permission, assignedRoles);
     }
 
